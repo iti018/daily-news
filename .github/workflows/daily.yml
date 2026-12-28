@@ -1,0 +1,26 @@
+name: Daily news
+on:
+  schedule:
+    - cron: "23 5 * * *"
+      timezone: "Asia/Ulaanbaatar"
+    - cron: "23 6 * * *"
+      timezone: "Asia/Ulaanbaatar"
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 build.py
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - uses: actions/deploy-pages@v4
