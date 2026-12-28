@@ -7,25 +7,30 @@
 <meta name="apple-mobile-web-app-title" content="Daily News">
 <title>Daily News</title>
 <style>
-  :root { --bg:#f6f5f2; --card:#fff; --text:#1c1c1e; --muted:#6e6e73; }
+  :root { --bg:#f6f5f2; --card:#fff; --text:#1c1c1e; --muted:#8a8a8e; }
   @media (prefers-color-scheme: dark) {
-    :root { --bg:#000; --card:#1c1c1e; --text:#f2f2f7; --muted:#98989f; }
+    :root { --bg:#000; --card:#1c1c1e; --text:#f2f2f7; }
   }
-  body { margin:0; background:var(--bg); color:var(--text);
-         font-family:-apple-system, sans-serif; line-height:1.45; }
-  main { max-width:600px; margin:auto;
-         padding:calc(env(safe-area-inset-top) + 20px) 16px 48px; }
-  h1 { margin:0; font-size:32px; }
-  .date { color:var(--muted); margin:4px 0 16px; }
-  nav { display:flex; gap:8px; overflow-x:auto; }
-  nav a { white-space:nowrap; background:var(--card); color:var(--text);
-          text-decoration:none; padding:8px 14px; border-radius:20px; font-size:14px; }
-  h2 { font-size:20px; margin:28px 0 10px; border-left:5px solid var(--c);
-       padding-left:10px; }
-  .card { background:var(--card); border-radius:14px; padding:14px 16px; margin-bottom:10px; }
-  .card b { display:block; font-size:17px; }
-  .card span { color:var(--muted); font-size:14px; }
-  .zh { font-size:24px; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system, sans-serif; }
+  main { max-width:600px; margin:auto; padding:calc(env(safe-area-inset-top) + 20px) 16px 48px; }
+  h1 { margin:0; font-size:28px; }
+  .date { color:var(--muted); font-size:13px; margin:4px 0; }
+  nav { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0; }
+  nav button, .more { border:0; border-radius:20px; padding:9px 14px; font-size:14px;
+                      background:var(--card); color:var(--text); }
+  nav button.on { background:var(--text); color:var(--bg); }
+  section { display:none; }
+  section.on { display:block; }
+  h2 { font-size:15px; color:var(--c); margin:20px 4px 10px; }
+  .card { display:block; background:var(--card); border-radius:16px; padding:18px;
+          margin-bottom:12px; border-left:4px solid var(--c); }
+  .card b { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical;
+            overflow:hidden; font-size:17px; font-weight:600; line-height:1.4; }
+  .card span { display:block; color:var(--muted); font-size:13px; margin-top:8px; line-height:1.5; }
+  #zh .card b { font-size:24px; }
+  #zh .card span { visibility:hidden; }
+  #zh .card.show span { visibility:visible; }
+  .hide { display:none; }
 </style>
 </head>
 <body>
@@ -33,42 +38,55 @@
   <h1>Good morning ☀️</h1>
   <p class="date" id="date"></p>
   <nav>
-    <a href="#mn">Mongolia</a><a href="#cn">China</a><a href="#ai">AI & Tech</a>
-    <a href="#biz">Opportunities</a><a href="#zh">中文</a>
+    <button data-s="mn">Mongolia</button><button data-s="cn">China</button>
+    <button data-s="ai">AI & Tech</button><button data-s="biz">Opportunities</button>
+    <button data-s="zh">中文</button>
   </nav>
 
-  <section id="mn" style="--c:#2f80ed">
-    <h2>Mongolia</h2>
-    <div class="card"><b>Sample headline about Mongolia</b><span>Sample · A short preview goes here.</span></div>
-  </section>
-
-  <section id="cn" style="--c:#e5484d">
-    <h2>China</h2>
-    <div class="card"><b>Sample headline about China</b><span>Sample · A short preview goes here.</span></div>
-  </section>
-
-  <section id="ai" style="--c:#8e4ec6">
-    <h2>AI & Tech</h2>
-    <div class="card"><b>Sample AI headline</b><span>Sample · A short preview goes here.</span></div>
-    <div class="card"><b>💡 Use case of the day</b><span>Sample · How someone could use AI at work.</span></div>
-  </section>
-
-  <section id="biz" style="--c:#30a46c">
-    <h2>New Business Opportunities</h2>
-    <div class="card"><b>Sample business idea</b><span>Sample · What is changing and who might pay for it.</span></div>
-  </section>
-
-  <section id="zh" style="--c:#f5a524">
-    <h2>Chinese of the day</h2>
-    <div class="card"><b class="zh">机会</b><span>jīhuì · opportunity</span></div>
-    <div class="card"><b class="zh">今天有什么新消息？</b><span>Jīntiān yǒu shénme xīn xiāoxi? · What's new today?</span></div>
-    <h2>Quote</h2>
-    <div class="card"><b class="zh">千里之行，始于足下</b><span>Qiān lǐ zhī xíng, shǐ yú zú xià · A journey of a thousand miles begins with a single step. (Laozi)</span></div>
-  </section>
+  <section id="mn" style="--c:#2f80ed"></section>
+  <section id="cn" style="--c:#e5484d"></section>
+  <section id="ai" style="--c:#8e4ec6"></section>
+  <section id="biz" style="--c:#30a46c"></section>
+  <section id="zh" style="--c:#e08a00"></section>
 </main>
 <script>
   document.getElementById("date").textContent = new Date().toLocaleDateString("en-GB",
     { weekday:"long", day:"numeric", month:"long", timeZone:"Asia/Ulaanbaatar" });
+
+  const tabs = document.querySelectorAll("nav button");
+  function show(id) {
+    tabs.forEach(t => t.classList.toggle("on", t.dataset.s === id));
+    document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === id));
+  }
+  tabs.forEach(t => t.onclick = () => show(t.dataset.s));
+  show("mn");
+
+  document.querySelectorAll("section:not(#zh)").forEach(section => {
+    const stories = section.querySelectorAll("a.card");
+    stories.forEach((card, i) => {
+      const source = card.querySelector("span");
+      source.textContent = source.textContent.split(" · ")[0];
+      if (source.textContent === "Google News") {
+        const title = card.querySelector("b");
+        const parts = title.textContent.split(" - ");
+        if (parts.length > 1) source.textContent = parts.pop();
+        title.textContent = parts.join(" - ");
+      }
+      if (i >= 3) card.classList.add("hide");
+    });
+    if (stories.length > 3) {
+      const more = document.createElement("button");
+      more.className = "more";
+      more.textContent = "More";
+      more.onclick = () => {
+        stories.forEach(c => c.classList.remove("hide"));
+        more.remove();
+      };
+      section.appendChild(more);
+    }
+  });
+
+  document.querySelectorAll("#zh .card").forEach(c => c.onclick = () => c.classList.toggle("show"));
 </script>
 </body>
 </html>
