@@ -114,6 +114,58 @@ def read_feed(name, url):
         stories = [s for s in stories if re.search(AI_WORDS, s[0] + " " + s[3])]
     return stories
   
+IMAGES = {}
+
+def fetch(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    return urllib.request.urlopen(req, timeout=15).read()
+
+base_read_feed = read_feed
+
+def read_feed(name, url):
+    stories = base_read_feed(name, url)
+    if "news.google" in url:
+        return stories
+    try:
+        for item in ET.fromstring(fetch(url)).iter():
+            if local(item.tag) not in ("item", "entry"):
+                continue
+            link = image = ""
+            for el in item.iter():
+                tag, src = local(el.tag), el.get("url", "")
+                if tag == "link":
+                    link = el.get("href") or (el.text or "").strip() or link
+                is_picture = ("image" in el.get("type", "") or el.get("medium") == "image"
+                              or re.search(r"\.(jpe?g|png|webp)", src, re.I))
+                if tag == "thumbnail" or (tag in ("content", "enclosure") and is_picture):
+                    image = image or src
+            IMAGES[link] = image
+    except Exception as error:
+        print("NO IMAGES", name, error)
+    return stories
+
+def find_image(link):
+    if IMAGES.get(link) or "news.google" in link:
+        return IMAGES.get(link, "")
+    try:
+        text = fetch(link).decode("utf-8", "ignore")
+        match = re.search(r'<meta[^>]+property="og:image"[^>]+content="([^"]+)"', text)
+        return html.unescape(match[1]) if match else ""
+    except Exception:
+        return ""
+
+base_card = card
+
+def card(title, text, link=""):
+    result = base_card(title, text, link)
+    image = find_image(link) if link else ""
+    if image.startswith("http"):
+        picture = (f'<img src="{html.escape(image)}" alt="" referrerpolicy="no-referrer" '
+                   'onerror="this.remove()" style="float:right;width:76px;height:76px;'
+                   'object-fit:cover;border-radius:10px;margin-left:12px">')
+        result = result.replace("<b>", picture + "<b>", 1)
+    return result
+
 page = open("index.html", encoding="utf-8").read()
 day = now.toordinal()
 
