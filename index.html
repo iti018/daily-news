@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Daily News">
+<title>Daily News</title>
+<style>
+  :root { --bg:#f6f5f2; --card:#fff; --text:#1c1c1e; --muted:#6e6e73; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#000; --card:#1c1c1e; --text:#f2f2f7; --muted:#98989f; }
+  }
+  body { margin:0; background:var(--bg); color:var(--text);
+         font-family:-apple-system, sans-serif; line-height:1.45; }
+  main { max-width:600px; margin:auto;
+         padding:calc(env(safe-area-inset-top) + 20px) 16px 48px; }
+  h1 { margin:0; font-size:32px; }
+  .date { color:var(--muted); margin:4px 0 16px; }
+  nav { display:flex; gap:8px; overflow-x:auto; }
+  nav a { white-space:nowrap; background:var(--card); color:var(--text);
+          text-decoration:none; padding:8px 14px; border-radius:20px; font-size:14px; }
+  h2 { font-size:20px; margin:28px 0 10px; border-left:5px solid var(--c);
+       padding-left:10px; }
+  .card { background:var(--card); border-radius:14px; padding:14px 16px; margin-bottom:10px; }
+  .card b { display:block; font-size:17px; }
+  .card span { color:var(--muted); font-size:14px; }
+  .zh { font-size:24px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Good morning ☀️</h1>
+  <p class="date" id="date"></p>
+  <nav>
+    <a href="#mn">Mongolia</a><a href="#cn">China</a><a href="#ai">AI & Tech</a>
+    <a href="#biz">Opportunities</a><a href="#zh">中文</a>
+  </nav>
+
+  <section id="mn" style="--c:#2f80ed">
+    <h2>Mongolia</h2>
+    <div class="card"><b>Sample headline about Mongolia</b><span>Sample · A short preview goes here.</span></div>
+  </section>
+
+  <section id="cn" style="--c:#e5484d">
+    <h2>China</h2>
+    <div class="card"><b>Sample headline about China</b><span>Sample · A short preview goes here.</span></div>
+  </section>
+
+  <section id="ai" style="--c:#8e4ec6">
+    <h2>AI & Tech</h2>
+    <div class="card"><b>Sample AI headline</b><span>Sample · A short preview goes here.</span></div>
+    <div class="card"><b>💡 Use case of the day</b><span>Sample · How someone could use AI at work.</span></div>
+  </section>
+
+  <section id="biz" style="--c:#30a46c">
+    <h2>New Business Opportunities</h2>
+    <div class="card"><b>Sample business idea</b><span>Sample · What is changing and who might pay for it.</span></div>
+  </section>
+
+  <section id="zh" style="--c:#f5a524">
+    <h2>Chinese of the day</h2>
+    <div class="card"><b class="zh">机会</b><span>jīhuì · opportunity</span></div>
+    <div class="card"><b class="zh">今天有什么新消息？</b><span>Jīntiān yǒu shénme xīn xiāoxi? · What's new today?</span></div>
+    <h2>Quote</h2>
+    <div class="card"><b class="zh">千里之行，始于足下</b><span>Qiān lǐ zhī xíng, shǐ yú zú xià · A journey of a thousand miles begins with a single step. (Laozi)</span></div>
+  </section>
+</main>
+<script>
+  document.getElementById("date").textContent = new Date().toLocaleDateString("en-GB",
+    { weekday:"long", day:"numeric", month:"long", timeZone:"Asia/Ulaanbaatar" });
+</script>
+</body>
+</html>
