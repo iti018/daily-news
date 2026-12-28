@@ -97,6 +97,23 @@ def fill(page, key, content):
     pattern = rf'(<section id="{key}"[^>]*>).*?(</section>)'
     return re.sub(pattern, lambda m: m[1] + content + m[2], page, flags=re.S)
 
+FEEDS["biz"] = [
+  ("Google News", G + "AI+startup+launches+when:2d"),
+  ("TechCrunch", "https://techcrunch.com/category/startups/feed/"),
+  ("Google News", G + "AI+small+business+opportunity+when:3d"),
+]
+BLOCK = r"betting|gambl|casino|sportsbook|wager|lotter|prediction market|polymarket|kalshi"
+AI_WORDS = r"\bAI\b|A\.I\.|artificial intelligence|chatbot|generative"
+BIZ_URLS = [url for name, url in FEEDS["biz"]]
+original_read_feed = read_feed
+
+def read_feed(name, url):
+    stories = original_read_feed(name, url)
+    stories = [s for s in stories if not re.search(BLOCK, s[0] + s[3], re.I)]
+    if url in BIZ_URLS:
+        stories = [s for s in stories if re.search(AI_WORDS, s[0] + " " + s[3])]
+    return stories
+  
 page = open("index.html", encoding="utf-8").read()
 day = now.toordinal()
 
